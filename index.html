@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SFA Agrotech: Aquaculture Growth Velocity Engine</title>
+    <!-- Tailwind CSS v4 for UI layout -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Chart.js for animated telemetry -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-4 md:p-8 selection:bg-cyan-500 selection:text-slate-950">
+
+    <div class="max-w-6xl mx-auto bg-slate-950 rounded-2xl shadow-2xl overflow-hidden border border-slate-800">
+        
+        <!-- Header Section -->
+        <header class="bg-gradient-to-r from-cyan-950 via-slate-900 to-emerald-950 p-6 md:p-8 border-b border-slate-800">
+            <span class="bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-xs font-semibold uppercase tracking-widest px-3 py-1 rounded-md">
+                SFA: Agrotech & Bioscience Module
+            </span>
+            <h1 class="text-2xl md:text-4xl font-extrabold mt-3 text-white tracking-tight">
+                Optimizing Siakap (*Lates calcarifer*) Biomass Gain via Derivatives
+            </h1>
+            <p class="text-slate-400 mt-2 text-sm md:text-base max-w-4xl leading-relaxed">
+                In high-density precision aquaculture, tracking raw weight isn't enough to maximize margins. By utilizing calculus derivatives, we track the instantaneous <strong>Growth Velocity ($f'(x)$)</strong> to accurately target the transition between the fingerling metabolic surge and commercial harvest maturity.
+            </p>
+        </header>
+
+        <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Technical & Formula Sidepanel (4 cols) -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <!-- Bioscience Context -->
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">The Bioscience Scenario</h3>
+                    <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                        Modeling the weight development curve of Asian Sea Bass (Siakap) over a standard <strong>12-month production cycle</strong> within commercial Malaysian intensive RAS tanks. 
+                    </p>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+                        <strong>Data Baseline Reference:</strong> Modeled after technical benchmarks from the <em>Department of Fisheries Malaysia (DOF) Aquaculture Statistics</em> and <em>WorldFish Malaysia Research Repository</em>.
+                    </div>
+                </div>
+
+                <!-- Mathematical Formulas -->
+                <div class="bg-slate-900 p-4 rounded-xl border border-emerald-900/40 space-y-4">
+                    <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">The Mathematical Model</h3>
+                    
+                    <!-- Weight Function -->
+                    <div>
+                        <span class="text-[11px] font-semibold text-slate-400 uppercase block">Mass Function, $f(x)$</span>
+                        <div class="bg-slate-950 p-2.5 rounded border border-slate-800 font-mono text-xs my-1 text-center font-bold text-white">
+                            f(x) = -0.85x³ + 22.5x² + 5.0x + 30.0
+                        </div>
+                        <p class="text-[11px] text-slate-400">Predicts individual fish wet-weight in <strong>grams (g)</strong> at month $x$.</p>
+                    </div>
+
+                    <!-- Derivative Function -->
+                    <div>
+                        <span class="text-[11px] font-semibold text-emerald-400 uppercase block">Growth Velocity, $f'(x)$</span>
+                        <div class="bg-slate-950 p-2.5 rounded border border-emerald-900/60 font-mono text-xs my-1 text-center font-bold text-emerald-400">
+                            f'(x) = -2.55x² + 45.0x + 5.0
+                        </div>
+                        <p class="text-[11px] text-slate-400">Calculates the precise acceleration/rate of change in <strong>grams per month (g/month)</strong>.</p>
+                    </div>
+                </div>
+
+                <!-- Interactive State Output Card -->
+                <div id="output-card" class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 p-5 rounded-xl shadow-lg transition-all duration-300">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Telemetry Panel</h3>
+                    
+                    <div id="prompt-message" class="text-xs text-cyan-400/80 bg-cyan-950/20 border border-cyan-900/30 p-3 rounded-lg text-center animate-pulse">
+                        📊 Click any tracking node on the graph to evaluate the derivative at that exact point.
+                    </div>
+
+                    <div id="calc-data" class="hidden space-y-3.5">
+                        <div class="flex justify-between border-b border-slate-800 pb-1.5 text-xs md:text-sm">
+                            <span class="text-slate-400">Time Index ($x$):</span>
+                            <span id="out-x" class="font-mono font-bold text-cyan-400">0 Months</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-800 pb-1.5 text-xs md:text-sm">
+                            <span class="text-slate-400">Current Biomass ($f(x)$):</span>
+                            <span id="out-y" class="font-mono font-bold text-white">0.00 g</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-800 pb-1.5 text-xs md:text-sm">
+                            <span class="text-emerald-400 font-semibold">Instantaneous Rate ($f'(x)$):</span>
+                            <span id="out-deriv" class="font-mono font-bold text-emerald-400">0.00 g/month</span>
+                        </div>
+                        <div class="pt-1.5">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-cyan-400 block mb-1">Agrotech Translation:</span>
+                            <p id="out-layman" class="text-xs text-slate-300 leading-relaxed bg-slate-950 p-2.5 rounded border border-slate-800"></p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Visualization Canvas Area (8 cols) -->
+            <div class="lg:col-span-8 flex flex-col justify-between space-y-4">
+                <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800 text-xs text-slate-400 flex justify-between items-center">
+                    <span class="flex items-center gap-2">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        RAS Tank Metrics: Months 0 - 12 Lifecycle
+                    </span>
+                    <span class="text-slate-500 font-mono">Chart.js Realtime Telemetry</span>
+                </div>
+                
+                <!-- Chart Wrapper canvas layout container -->
+                <div class="relative w-full h-[320px] md:h-[420px] bg-slate-900/20 p-2 rounded-xl border border-slate-800/40">
+                    <canvas id="aquacultureChart"></canvas>
+                </div>
+                
+                <div class="bg-amber-950/20 border border-amber-900/40 rounded-xl p-4 text-xs text-amber-300/90 leading-relaxed">
+                    <strong>Agrotech Analytical Insight:</strong> Notice how growth velocity $f'(x)$ begins to flatten and decline past month 9. Even though individual fish are still gaining total weight, their <em>speed of growth</em> is decreasing. From a business and biological perspective, keeping them beyond this point decreases Feed Conversion Efficiency (FCE).
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer Bar -->
+        <footer class="bg-slate-900/40 border-t border-slate-800 px-6 py-4 text-[11px] text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div>SFA: Agrotech Bio-Calculus Simulation Interface</div>
+            <div>Automated Analytical Execution Module</div>
+        </footer>
+
+    </div>
+
+    <!-- Application Engine Logic Script -->
+    <script>
+        // Mathematical Logic Core
+        // f(x) = -0.85x³ + 22.5x² + 5.0x + 30.0
+        function calculateWeight(x) {
+            return (-0.85 * Math.pow(x, 3)) + (22.5 * Math.pow(x, 2)) + (5.0 * x) + 30.0;
+        }
+
+        // f'(x) = -2.55x² + 45.0x + 5.0
+        function calculateGrowthRate(x) {
+            return (-2.55 * Math.pow(x, 2)) + (45.0 * x) + 5.0;
+        }
+
+        // Generate data arrays for graph mapping
+        const timelineLabels = [];
+        const continuousWeights = [];
+        for (let month = 0; month <= 12; month++) {
+            timelineLabels.push(`Month ${month}`);
+            continuousWeights.push(calculateWeight(month).toFixed(2));
+        }
+
+        // Analytical translation logic engine 
+        function deriveLaymanInterpretation(month, rate) {
+            if (month <= 3) {
+                return `At month ${month}, the fingerlings are in their early adaptive lag phase. They are accumulating mass at a rate of ${rate}g/month. Metabolic priority is centered on skeletal growth rather than heavy meat retention.`;
+            } else if (month > 3 && month <= 9) {
+                return `Peak optimization zone identified! At month ${month}, the fish are accelerating significantly, putting on ${rate} grams of mass this month alone. This is the optimal window to maximize high-protein feed allocation.`;
+            } else {
+                return `At month ${month}, biological deceleration is taking place. Growth speed has dropped to ${rate}g/month. The fish are shifting energy toward reproductive maturation. Harvesting should be scheduled immediately to maintain peak operational feed conversion ratios.`;
+            }
+        }
+
+        // Chart.js Configuration Engine
+        const canvasCtx = document.getElementById('aquacultureChart').getContext('2d');
+        
+        const aquacultureChart = new Chart(canvasCtx, {
+            type: 'line',
+            data: {
+                labels: timelineLabels,
+                datasets: [{
+                    label: 'Individual Siakap Weight (Grams)',
+                    data: continuousWeights,
+                    borderColor: '#06b6d4', // Cyan 500
+                    borderWidth: 3,
+                    backgroundColor: 'rgba(6, 182, 212, 0.05)',
+                    fill: true,
+                    tension: 0.25,
+                    pointBackgroundColor: '#06b6d4',
+                    pointHoverRadius: 9,
+                    pointHoverBackgroundColor: '#10b981', // Emerald 500 highlight
+                    pointHoverBorderColor: '#ffffff',
+                    pointHoverBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1800,
+                    easing: 'easeOutExpo'
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Production Cycle (Months Timeline)',
+                            color: '#94a3b8',
+                            font: { size: 11, weight: '600' }
+                        },
+                        grid: { color: '#1e293b' },
+                        ticks: { color: '#94a3b8' }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Total Wet Weight Mass (Grams)',
+                            color: '#94a3b8',
+                            font: { size: 11, weight: '600' }
+                        },
+                        min: 0,
+                        max: 2000,
+                        grid: { color: '#1e293b' },
+                        ticks: { color: '#94a3b8' }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: '#f8fafc', font: { size: 12 } }
+                    },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        titleColor: '#06b6d4',
+                        bodyColor: '#f1f5f9',
+                        borderColor: '#334155',
+                        borderWidth: 1,
+                        callbacks: {
+                            footer: function() {
+                                return 'Click point to isolate derivative matrix!';
+                            }
+                        }
+                    }
+                },
+                // Interactivity Handler via Point Array Tracing
+                onClick: (evt, items) => {
+                    if (items.length > 0) {
+                        const targetIndex = items[0].index;
+                        const selectedMonth = targetIndex; // Direct index map 0-12
+                        const currentWeight = parseFloat(continuousWeights[targetIndex]).toFixed(1);
+                        const isolatedDerivative = calculateGrowthRate(selectedMonth).toFixed(2);
+
+                        // UI State Mutation Matrix
+                        document.getElementById('prompt-message').classList.add('hidden');
+                        const dataPanel = document.getElementById('calc-data');
+                        dataPanel.classList.remove('hidden');
+
+                        document.getElementById('out-x').innerText = `Month ${selectedMonth}`;
+                        document.getElementById('out-y').innerText = `${currentWeight} Grams`;
+                        document.getElementById('out-deriv').innerText = `+${isolatedDerivative} g/month`;
+                        document.getElementById('out-layman').innerText = deriveLaymanInterpretation(selectedMonth, isolatedDerivative);
+
+                        // Card Highlight Animation Effect
+                        const containerCard = document.getElementById('output-card');
+                        containerCard.classList.add('border-cyan-500/50', 'bg-slate-900');
+                        setTimeout(() => {
+                            containerCard.classList.remove('border-cyan-500/50');
+                        }, 400);
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
